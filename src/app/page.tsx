@@ -5,9 +5,9 @@ import { Product } from "@/types/product.types";
 import { variantPricing } from "@/lib/pricing";
 
 // Admin product/category changes rebuild this page on demand via
-// /api/revalidate (called by the backend). This 24h timer is only a safety net
-// in case one of those calls is missed.
-export const revalidate = 86400;
+// /api/revalidate (called by the backend). This 10-min timer is only a safety net
+// in case one of those calls is missed (or REVALIDATE_SECRET is unset).
+export const revalidate = 600;
 
 const api = process.env.NEXT_PUBLIC_API_URL;
 

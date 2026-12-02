@@ -119,8 +119,8 @@ const ShopProductsList = () => {
     const fetchAllProducts = async () => {
       setLoading(true);
       try {
-        // Fetch only 100 products to avoid overloading the server
-        const res = await fetch(`${api}/product?skip=0&limit=100`, { signal: controller.signal });
+        // limit=0 = all products; filtering happens client-side on this cache.
+        const res = await fetch(`${api}/product?limit=0`, { signal: controller.signal });
         if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) {
           setProducts([]);
           setTotalPages(1);
