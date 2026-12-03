@@ -11,7 +11,7 @@ type ApiCategory = {
   isActive?: boolean;
 };
 
-type Category = {
+export type Category = {
   id: string;
   name: string;
   href: string;
@@ -27,7 +27,7 @@ function resolveImage(c: ApiCategory): string | null {
   return null;
 }
 
-async function getCategories(): Promise<Category[]> {
+export async function getCategories(): Promise<Category[]> {
   if (!api) return [];
   try {
     // No fetch-level revalidate: freshness comes from the home page's own
@@ -55,8 +55,9 @@ async function getCategories(): Promise<Category[]> {
   }
 }
 
-const CategoriesSec = async () => {
-  const categories = await getCategories();
+// Data is loaded by the page alongside banners and products, so the three
+// requests run in parallel instead of one after another.
+const CategoriesSec = ({ categories }: { categories: Category[] }) => {
 
   // Nothing to show yet — render nothing rather than an empty heading.
   if (categories.length === 0) return null;

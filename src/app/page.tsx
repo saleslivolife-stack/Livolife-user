@@ -1,6 +1,6 @@
 import ProductListSec from "@/components/common/ProductListSec";
-import HeroBanner from "@/components/homepage/Header";
-import CategoriesSec from "@/components/homepage/CategoriesSec";
+import HeroBanner, { BannerSlide } from "@/components/homepage/Header";
+import CategoriesSec, { getCategories } from "@/components/homepage/CategoriesSec";
 import { Product } from "@/types/product.types";
 import { variantPricing } from "@/lib/pricing";
 import { isProductSoldOut } from "@/lib/stock";
@@ -44,18 +44,39 @@ async function getProducts(): Promise<Product[]> {
   }
 }
 
-// Server component — no "use client", no useEffect, no client-side waterfall
+/** Active banners for the hero; [] lets the banner fall back to its defaults. */
+async function getBanners(): Promise<BannerSlide[]> {
+  if (!api) return [];
+  try {
+    const res = await fetch(`${api}/banner`);
+    if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) return [];
+    const data = await res.json();
+    return Array.isArray(data.banners)
+      ? data.banners.filter((b: BannerSlide) => b.isActive)
+      : [];
+  } catch (error) {
+    console.error("Error fetching banners:", error);
+    return [];
+  }
+}
+
+// Server component: banners, categories and products load in parallel on the
+// server (and are cached by ISR), so the first HTML already has everything.
 export default async function Home() {
-  const products = await getProducts();
+  const [banners, categories, products] = await Promise.all([
+    getBanners(),
+    getCategories(),
+    getProducts(),
+  ]);
 
   return (
     <>
-      <HeroBanner />
+      <HeroBanner slides={banners} />
       {/* Top spacing kept small so Categories sits close under the banner;
          it still applies if CategoriesSec renders nothing and ProductListSec
          becomes the first child. */}
       <main className="mt-6 mb-[50px] sm:mt-8 sm:mb-[72px]">
-        <CategoriesSec />
+        <CategoriesSec categories={categories} />
         <ProductListSec
           title="Explore for More"
           data={products}

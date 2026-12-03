@@ -22,6 +22,10 @@ export default function CartPage() {
     (state: RootState) => state.carts
   );
 
+  // Until the saved cart is restored, show nothing rather than a false
+  // "your cart is empty" flash.
+  const rehydrated = useAppSelector((state: RootState) => state._persist?.rehydrated ?? false);
+
   // Prices everywhere else are tax-exclusive; GST is added here and here only.
   const totalTax = cartTax(cart);
   const grandTotal = adjustedTotalPrice + totalTax;
@@ -76,7 +80,9 @@ export default function CartPage() {
   return (
     <main className="pb-20">
       <div className="max-w-frame mx-auto px-4 xl:px-0">
-        {cart && cart.items.length > 0 ? (
+        {!rehydrated ? (
+          <div className="min-h-[50vh]" aria-busy="true" />
+        ) : cart && cart.items.length > 0 ? (
           <>
             <BreadcrumbCart />
             <h2

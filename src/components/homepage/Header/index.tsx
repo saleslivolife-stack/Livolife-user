@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { getImageProps } from "next/image";
 
-type BannerSlide = {
+export type BannerSlide = {
   _id: string;
   desktopImage: string;
   mobileImage: string;
@@ -16,7 +17,7 @@ type BannerSlide = {
 };
 
 // Fallback banners in case API is not available
-const fallbackSlides: BannerSlide[] = [
+export const fallbackSlides: BannerSlide[] = [
   {
     _id: "1",
     desktopImage: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600&q=90",
@@ -54,17 +55,17 @@ const fallbackSlides: BannerSlide[] = [
   },
 ];
 
-// Module-level banner cache — fetched once per session
-let bannerCache: BannerSlide[] | null = null;
-
-export default function HeroBanner() {
+/**
+ * Banner slides are fetched on the server (see app/page.tsx) and arrive in the
+ * HTML, so the first slide paints without waiting for JS or a client fetch.
+ */
+export default function HeroBanner({ slides: initialSlides }: { slides: BannerSlide[] }) {
+  const slides = initialSlides.length > 0 ? initialSlides : fallbackSlides;
   const [current, setCurrent] = useState(0);
   const [prev, setPrev] = useState<number | null>(null);
   const [animating, setAnimating] = useState(false);
   const [direction, setDirection] = useState<"next" | "prev">("next");
   const [paused, setPaused] = useState(false);
-  const [slides, setSlides] = useState<BannerSlide[]>([]);
-  const api = process.env.NEXT_PUBLIC_API_URL
 
   const goTo = useCallback(
     (index: number, dir: "next" | "prev" = "next") => {
@@ -80,47 +81,6 @@ export default function HeroBanner() {
     },
     [animating, current]
   );
-  const isMobile =
-    typeof window !== "undefined" && window.innerWidth < 768;
-
-  useEffect(() => {
-    if (!api) {
-      setSlides(fallbackSlides);
-      return;
-    }
-
-    // Use cached banners if already fetched this session
-    if (bannerCache) {
-      setSlides(bannerCache);
-      return;
-    }
-
-    const fetchBanners = async () => {
-      try {
-        const res = await fetch(`${api}/banner`);
-        if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) {
-          throw new Error("Invalid response");
-        }
-        const data = await res.json();
-
-        if (data.banners && Array.isArray(data.banners)) {
-          const activeBanners = data.banners.filter((b: BannerSlide) => b.isActive);
-          if (activeBanners.length > 0) {
-            bannerCache = activeBanners;
-            setSlides(activeBanners);
-            return;
-          }
-        }
-      } catch (err) {
-        console.error("Failed to fetch banners, using fallback:", err);
-      }
-      bannerCache = fallbackSlides;
-      setSlides(fallbackSlides);
-    };
-
-    fetchBanners();
-  }, []);
-
   const next = useCallback(() => {
     if (slides.length > 0) {
       goTo((current + 1) % slides.length, "next");
@@ -139,18 +99,11 @@ export default function HeroBanner() {
     return () => clearInterval(id);
   }, [next, paused]);
 
-  // Fallback will ensure slides is never empty
-  if (!slides || slides.length === 0) {
-    return null;
-  }
-
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap');
-
         .banner-root {
-          font-family: 'DM Sans', sans-serif;
+          font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
           position: relative;
           width: 100%;
           height: 92vh;
@@ -233,7 +186,7 @@ export default function HeroBanner() {
         /* tag */
         .slide-tag {
           display: inline-block;
-          font-family: 'DM Sans', sans-serif;
+          font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
           font-size: 0.68rem;
           font-weight: 500;
           letter-spacing: 0.18em;
@@ -249,7 +202,7 @@ export default function HeroBanner() {
 
         /* headline */
         .slide-headline {
-          font-family: 'Cormorant Garamond', serif;
+          font-family: var(--font-cormorant), 'Cormorant Garamond', serif;
           font-size: clamp(3rem, 6.5vw, 6.2rem);
           font-weight: 300;
           line-height: 1.05;
@@ -290,7 +243,7 @@ export default function HeroBanner() {
         .btn-primary {
           background: #E8EFF8;
           color: #0C1626;
-          font-family: 'DM Sans', sans-serif;
+          font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
           font-size: 0.8rem;
           font-weight: 500;
           letter-spacing: 0.1em;
@@ -305,7 +258,7 @@ export default function HeroBanner() {
         .btn-ghost {
           background: transparent;
           color: #E8EFF8;
-          font-family: 'DM Sans', sans-serif;
+          font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
           font-size: 0.8rem;
           font-weight: 500;
           letter-spacing: 0.1em;
@@ -430,24 +383,9 @@ export default function HeroBanner() {
           if (i === current) cls = "slide-img active";
           else if (i === prev) cls = "slide-img exiting";
           return (
-            <div
-              key={s._id}
-              className={cls}
-              // style={{ backgroundImage: `url(${s.image})` }}
-//               style={{
-//   // backgroundImage: `url(${s.desktopImage})`
-  
-
-//   backgroundImage: `url(${isMobile ? s.mobileImage : s.desktopImage})`
-
-// }}
-style={{
-  backgroundImage: `url(${
-    isMobile ? s.mobileImage : s.desktopImage
-  })`,
-}}
-              aria-hidden={i !== current}
-            />
+            <div key={s._id} className={cls} aria-hidden={i !== current}>
+              <SlideImage slide={s} first={i === 0} />
+            </div>
           );
         })}
 
@@ -508,5 +446,33 @@ style={{
         </div>
       </section>
     </>
+  );
+}
+/**
+ * Art-directed slide image: mobile art below 768px, desktop art above, both
+ * served resized by next/image. The first slide loads eagerly at high priority
+ * (it is the LCP image); the rest are lazy and low priority.
+ */
+function SlideImage({ slide, first }: { slide: BannerSlide; first: boolean }) {
+  const common = {
+    alt: "",
+    fill: true,
+    sizes: "100vw",
+    loading: first ? ("eager" as const) : ("lazy" as const),
+    fetchPriority: first ? ("high" as const) : ("low" as const),
+  };
+  const {
+    props: { srcSet: desktopSrcSet },
+  } = getImageProps({ ...common, src: slide.desktopImage || slide.mobileImage });
+  const { props: mobileProps } = getImageProps({
+    ...common,
+    src: slide.mobileImage || slide.desktopImage,
+  });
+  return (
+    <picture>
+      <source media="(min-width: 768px)" srcSet={desktopSrcSet} sizes="100vw" />
+      {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+      <img {...mobileProps} style={{ ...mobileProps.style, objectFit: "contain" }} />
+    </picture>
   );
 }

@@ -30,7 +30,12 @@ export const store = configureStore({
     getDefaultMiddleware({ serializableCheck: false }),
 });
 
-export const persistor = persistStore(store);
+// Manual: Providers starts rehydration after the first render, so the server
+// HTML and the first client render match (empty cart) and the page no longer
+// has to wait for localStorage before it can show anything.
+export const persistor = persistStore(store, {
+  manualPersist: true,
+} as Parameters<typeof persistStore>[1]);
 
 export type AppStore = typeof store;
 export type RootState = ReturnType<typeof store.getState>;

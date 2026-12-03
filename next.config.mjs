@@ -6,6 +6,9 @@ const nextConfig = {
       { protocol: "http", hostname: "localhost" },
     ],
     formats: ["image/avif", "image/webp"],
+    // Uploaded images get a new Cloudinary URL when replaced, so optimized
+    // copies can be cached for a month instead of being re-made every few hours.
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     // Limit simultaneous image optimizations
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],

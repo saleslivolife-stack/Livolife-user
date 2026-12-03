@@ -1,5 +1,4 @@
 import React from "react";
-import * as motion from "framer-motion/client";
 import { cn } from "@/lib/utils";
 import { integralCF } from "@/styles/fonts";
 import {
@@ -20,24 +19,17 @@ type ProductListSecProps = {
 const ProductListSec = ({ title, data, viewAllLink }: ProductListSecProps) => {
   return (
     <section className="max-w-frame mx-auto text-center">
-      <motion.h2
-        initial={{ y: "100px", opacity: 0 }}
-        whileInView={{ y: "0", opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6 }}
+      {/* Plain elements, not scroll animations: those kept the products hidden
+          (opacity 0) in the server HTML until JS loaded and they scrolled in. */}
+      <h2
         className={cn([
           integralCF.className,
           "text-[32px] md:text-5xl mb-8 md:mb-14 capitalize",
         ])}
       >
         {title}
-      </motion.h2>
-      <motion.div
-        initial={{ y: "100px", opacity: 0 }}
-        whileInView={{ y: "0", opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ delay: 0.6, duration: 0.6 }}
-      >
+      </h2>
+      <div>
         <Carousel
           opts={{
             align: "start",
@@ -65,7 +57,7 @@ const ProductListSec = ({ title, data, viewAllLink }: ProductListSecProps) => {
             </Link>
           </div>
         )}
-      </motion.div>
+      </div>
     </section>
   );
 };
