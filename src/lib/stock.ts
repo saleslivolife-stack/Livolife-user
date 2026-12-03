@@ -23,8 +23,12 @@ export function variantStock(v: VariantLike): number {
     : qty(v.stock);
 }
 
-export function isProductSoldOut(variants?: VariantLike[] | null): boolean {
-  return !variants?.length || variants.every((v) => variantStock(v) <= 0);
+/** Sold out when the admin forced it, or when nothing is left in stock. */
+export function isProductSoldOut(
+  variants?: VariantLike[] | null,
+  forceSoldOut?: boolean | null
+): boolean {
+  return forceSoldOut === true || !variants?.length || variants.every((v) => variantStock(v) <= 0);
 }
 
 /** Stock for what the shopper has picked: the chosen size, else the variant. */

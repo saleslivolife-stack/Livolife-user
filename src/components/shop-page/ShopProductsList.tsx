@@ -21,6 +21,7 @@ interface ApiProduct {
   name: string;
   category?: { name: string; _id?: string };
   taxRate?: number;
+  forceSoldOut?: boolean;
   variants?: Array<{
     images?: string[];
     price?: number;
@@ -145,7 +146,7 @@ const ShopProductsList = () => {
               discount: { amount: 0, percentage: 0 },
               taxRate: p.taxRate ?? 0,
               rating: 4,
-              soldOut: isProductSoldOut(p.variants),
+              soldOut: isProductSoldOut(p.variants, p.forceSoldOut),
             };
           });
 

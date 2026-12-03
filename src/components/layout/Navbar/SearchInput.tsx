@@ -62,7 +62,7 @@ const SearchInput = () => {
                 category: p.category?.name || "General",
                 ...variantPricing(v),
                 srcUrl: v?.images?.[0] || "/images/pic1.png",
-                soldOut: isProductSoldOut(p.variants),
+                soldOut: isProductSoldOut(p.variants, p.forceSoldOut),
               };
             })
           );

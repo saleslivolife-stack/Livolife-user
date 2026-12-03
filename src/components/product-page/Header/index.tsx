@@ -116,7 +116,8 @@ const Header = ({ data }: { data: Product }) => {
     setSelectedSize(firstSize(v));
   };
 
-  const available = selectionStock(selectedVariant, selectedSize?.size);
+  // A product marked Sold Out by the admin can't be bought, whatever the stock.
+  const available = data.soldOut ? 0 : selectionStock(selectedVariant, selectedSize?.size);
 
   const displayProduct: Product = {
     ...data,

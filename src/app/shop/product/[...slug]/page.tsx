@@ -51,7 +51,7 @@ async function getProduct(id: string): Promise<Product | null> {
       taxRate: p.taxRate ?? 0,
       rating: 4,
       variants,
-      soldOut: isProductSoldOut(variants),
+      soldOut: isProductSoldOut(variants, p.forceSoldOut),
     };
   } catch (error) {
     console.error(`Error fetching product ${id}:`, error);
