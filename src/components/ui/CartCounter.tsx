@@ -17,6 +17,8 @@ type CartCounterProps = {
    * would otherwise drift once the count reaches 0 and stops tracking.
    */
   value?: number;
+  /** Upper bound (stock left); + is disabled at it. */
+  max?: number;
 };
 
 const CartCounter = ({
@@ -26,12 +28,15 @@ const CartCounter = ({
   className,
   initialValue = 1,
   value,
+  max,
 }: CartCounterProps) => {
   const [counter, setCounter] = useState<number>(initialValue);
   const isControlled = value !== undefined;
   const count = isControlled ? value : counter;
+  const atMax = max !== undefined && count >= max;
 
   const addToCart = () => {
+    if (atMax) return;
     if (onAdd) {
       onAdd(count + 1);
     }
@@ -74,6 +79,8 @@ const CartCounter = ({
         type="button"
         className="h-5 w-5 sm:h-6 sm:w-6 text-xl hover:bg-transparent"
         onClick={() => addToCart()}
+        disabled={atMax}
+        title={atMax ? "No more in stock" : undefined}
       >
         <FaPlus />
       </Button>

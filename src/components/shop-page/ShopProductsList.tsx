@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import ProductCard from "@/components/common/ProductCard";
 import { Product } from "@/types/product.types";
 import { variantPricing } from "@/lib/pricing";
+import { isProductSoldOut } from "@/lib/stock";
 import {
   Pagination,
   PaginationContent,
@@ -25,6 +26,8 @@ interface ApiProduct {
     price?: number;
     offerPrice?: number;
     isDefault?: boolean;
+    stock?: number;
+    sizes?: { size?: string; stock?: number }[];
   }>;
 }
 
@@ -142,6 +145,7 @@ const ShopProductsList = () => {
               discount: { amount: 0, percentage: 0 },
               taxRate: p.taxRate ?? 0,
               rating: 4,
+              soldOut: isProductSoldOut(p.variants),
             };
           });
 

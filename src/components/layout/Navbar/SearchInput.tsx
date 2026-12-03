@@ -8,6 +8,7 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { variantPricing } from "@/lib/pricing";
 import PriceTag from "@/components/common/PriceTag";
+import { isProductSoldOut } from "@/lib/stock";
 
 type Suggestion = {
   id: string;
@@ -16,6 +17,7 @@ type Suggestion = {
   price: number;
   originalPrice?: number;
   srcUrl: string;
+  soldOut?: boolean;
 };
 
 const SearchInput = () => {
@@ -60,6 +62,7 @@ const SearchInput = () => {
                 category: p.category?.name || "General",
                 ...variantPricing(v),
                 srcUrl: v?.images?.[0] || "/images/pic1.png",
+                soldOut: isProductSoldOut(p.variants),
               };
             })
           );
@@ -201,7 +204,12 @@ const SearchInput = () => {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-black truncate">{p.title}</p>
                     <p className="text-xs text-white/60">{p.category}</p>
-                    <PriceTag price={p.price} originalPrice={p.originalPrice} size="sm" className="mt-0.5" />
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <PriceTag price={p.price} originalPrice={p.originalPrice} size="sm" />
+                      {p.soldOut && (
+                        <span className="text-[10px] font-semibold uppercase text-red-600">Sold Out</span>
+                      )}
+                    </div>
                   </div>
                 </button>
               ))}

@@ -3,6 +3,7 @@ import HeroBanner from "@/components/homepage/Header";
 import CategoriesSec from "@/components/homepage/CategoriesSec";
 import { Product } from "@/types/product.types";
 import { variantPricing } from "@/lib/pricing";
+import { isProductSoldOut } from "@/lib/stock";
 
 // Admin product/category changes rebuild this page on demand via
 // /api/revalidate (called by the backend). This 10-min timer is only a safety net
@@ -34,6 +35,7 @@ async function getProducts(): Promise<Product[]> {
         discount: { amount: 0, percentage: 0 },
         taxRate: p.taxRate ?? 0,
         rating: 4,
+        soldOut: isProductSoldOut(p.variants),
       };
     });
   } catch (error) {

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Product } from "@/types/product.types";
 import PriceTag from "./PriceTag";
+import { cn } from "@/lib/utils";
 
 type ProductCardProps = {
   data: Product;
@@ -21,11 +22,19 @@ const ProductCard = ({ data, priority = false }: ProductCardProps) => {
           src={data.srcUrl}
           fill
           sizes="(max-width: 768px) 50vw, 295px"
-          className="object-cover hover:scale-110 transition-all duration-500"
+          className={cn(
+            "object-cover transition-all duration-500",
+            data.soldOut ? "opacity-60 grayscale-[40%]" : "hover:scale-110"
+          )}
           alt={data.title}
           priority={priority}
           loading={priority ? "eager" : "lazy"}
         />
+        {data.soldOut && (
+          <span className="absolute top-2.5 left-2.5 lg:top-3.5 lg:left-3.5 rounded-full bg-primary text-primary-foreground px-3 py-1 text-[10px] lg:text-xs font-bold uppercase tracking-wide">
+            Sold Out
+          </span>
+        )}
       </div>
       <strong className="text-black xl:text-xl">{data.title}</strong>
       <p className="text-muted-foreground text-sm xl:text-base">{data.category}</p>

@@ -2,6 +2,7 @@ import BreadcrumbProduct from "@/components/product-page/BreadcrumbProduct";
 import Header from "@/components/product-page/Header";
 import { Product, ProductVariant } from "@/types/product.types";
 import { variantPricing } from "@/lib/pricing";
+import { isProductSoldOut } from "@/lib/stock";
 import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +51,7 @@ async function getProduct(id: string): Promise<Product | null> {
       taxRate: p.taxRate ?? 0,
       rating: 4,
       variants,
+      soldOut: isProductSoldOut(variants),
     };
   } catch (error) {
     console.error(`Error fetching product ${id}:`, error);
