@@ -5,10 +5,10 @@ import { Product } from "@/types/product.types";
 import { variantPricing } from "@/lib/pricing";
 import { isProductSoldOut } from "@/lib/stock";
 
-// Admin product/category changes rebuild this page on demand via
-// /api/revalidate (called by the backend). This 10-min timer is only a safety net
-// in case one of those calls is missed (or REVALIDATE_SECRET is unset).
-export const revalidate = 600;
+// Rendered on every request so the homepage always shows the latest banner
+// order (and products/categories) straight from the backend, with no ISR wait.
+// /api/revalidate is kept for the other cached pages.
+export const dynamic = "force-dynamic";
 
 const api = process.env.NEXT_PUBLIC_API_URL;
 
@@ -48,7 +48,7 @@ async function getProducts(): Promise<Product[]> {
 async function getBanners(): Promise<BannerSlide[]> {
   if (!api) return [];
   try {
-    const res = await fetch(`${api}/banner`);
+    const res = await fetch(`${api}/banner`, { cache: "no-store" });
     if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) return [];
     const data = await res.json();
     return Array.isArray(data.banners)
