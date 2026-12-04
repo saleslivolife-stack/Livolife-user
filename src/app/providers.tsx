@@ -7,7 +7,8 @@ import { store, persistor } from "../lib/store";
 // No PersistGate: with loading={null} it rendered nothing on the server, so
 // every page shipped an empty <body> and stayed blank until JS hydrated and
 // the cart was read from localStorage. The saved cart is restored right after
-// mount instead; pages that depend on it check `_persist.rehydrated`.
+// mount instead; cart UI waits for useHydrated() (and the cart page also for
+// `_persist.rehydrated`) so its first render matches the server HTML.
 const Providers = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     persistor.persist();

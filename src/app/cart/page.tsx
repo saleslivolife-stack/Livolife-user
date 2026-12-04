@@ -9,7 +9,7 @@ import { FaArrowRight } from "react-icons/fa6";
 import { TbBasketExclamation } from "react-icons/tb";
 import React from "react";
 import { RootState } from "@/lib/store";
-import { useAppSelector } from "@/lib/hooks/redux";
+import { useAppSelector, useHydrated } from "@/lib/hooks/redux";
 import { cartTax, itemTax } from "@/lib/features/carts/cartsSlice";
 import Link from "next/link";
 
@@ -24,7 +24,10 @@ export default function CartPage() {
 
   // Until the saved cart is restored, show nothing rather than a false
   // "your cart is empty" flash.
-  const rehydrated = useAppSelector((state: RootState) => state._persist?.rehydrated ?? false);
+  // Both: the restore can finish before this page hydrates, and the server
+  // always rendered the placeholder.
+  const persisted = useAppSelector((state: RootState) => state._persist?.rehydrated ?? false);
+  const rehydrated = useHydrated() && persisted;
 
   // Prices everywhere else are tax-exclusive; GST is added here and here only.
   const totalTax = cartTax(cart);

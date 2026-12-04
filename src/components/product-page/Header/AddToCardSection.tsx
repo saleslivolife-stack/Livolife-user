@@ -9,7 +9,7 @@ import {
   remove,
   removeCartItem,
 } from "@/lib/features/carts/cartsSlice";
-import { useAppDispatch, useAppSelector } from "@/lib/hooks/redux";
+import { useAppDispatch, useAppSelector, useHydrated } from "@/lib/hooks/redux";
 import { compareArrays } from "@/lib/utils";
 
 type Props = {
@@ -22,10 +22,12 @@ type Props = {
 const AddToCardSection = ({ data, attributes = [], maxQuantity }: Props) => {
   const dispatch = useAppDispatch();
   const cart = useAppSelector((state) => state.carts.cart);
+  // The server renders 0; show the saved count only once hydrated.
+  const hydrated = useHydrated();
 
   // The count shown is whatever is in the cart right now, so it starts at 0 and
   // stays right when the shopper comes back to the page or edits the cart.
-  const quantity =
+  const quantity = !hydrated ? 0 :
     cart?.items.find(
       (item) =>
         item.id === (data.id as number) &&

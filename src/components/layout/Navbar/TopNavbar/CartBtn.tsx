@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppSelector } from "@/lib/hooks/redux";
+import { useAppSelector, useHydrated } from "@/lib/hooks/redux";
 import { RootState } from "@/lib/store";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,6 +8,7 @@ import React from "react";
 
 const CartBtn = () => {
   const { cart } = useAppSelector((state: RootState) => state.carts);
+  const hydrated = useHydrated();
 
   return (
     <Link href="/cart" className="relative mr-[14px] p-1">
@@ -19,7 +20,7 @@ const CartBtn = () => {
         alt="cart"
         className="max-w-[22px] max-h-[22px]"
       />
-      {cart && cart.totalQuantities > 0 && (
+      {hydrated && cart && cart.totalQuantities > 0 && (
         // Use the theme tokens, not bg-black/text-white: globals.css remaps
         // .bg-black to --primary, which is near-white inside the navbar's
         // .surface-dark scope, so the white label became invisible on it.
