@@ -9,18 +9,32 @@ function secretMatches(provided: string, expected: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-// Called by Livolife-Backend after a successful product/category write.
-// The path is fixed to the homepage — never taken from the request — so this
-// endpoint can't be used to invalidate anything else. The page regenerates on
-// its next visit, so a burst of admin edits costs a single ISR write.
+/** Secret from the x-revalidate-secret header, a JSON { secret } body, or ?secret=. */
+async function providedSecret(request: Request): Promise<string> {
+  const header = request.headers.get("x-revalidate-secret")?.trim();
+  if (header) return header;
+  try {
+    const body = await request.json();
+    if (typeof body?.secret === "string" && body.secret.trim()) return body.secret.trim();
+  } catch {
+    // No or non-JSON body: fall through to the query string.
+  }
+  return new URL(request.url).searchParams.get("secret")?.trim() ?? "";
+}
+
+// Called by Livolife-backend after an admin write (banners, products, categories).
+// Paths are fixed, never taken from the request, so this endpoint can't be used
+// to invalidate anything else. Pages regenerate on their next visit, so a burst
+// of admin edits costs a single rebuild.
 export async function POST(request: Request) {
   const expected = process.env.REVALIDATE_SECRET?.trim();
-  const provided = request.headers.get("x-revalidate-secret")?.trim();
+  const provided = await providedSecret(request);
 
   if (!expected || !provided || !secretMatches(provided, expected)) {
     return NextResponse.json({ revalidated: false }, { status: 401 });
   }
 
-  revalidatePath("/");
+  revalidatePath("/", "page");
+  revalidatePath("/", "layout");
   return NextResponse.json({ revalidated: true });
 }
