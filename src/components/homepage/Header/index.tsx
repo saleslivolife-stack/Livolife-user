@@ -106,9 +106,12 @@ export default function HeroBanner({ slides: initialSlides }: { slides: BannerSl
           font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
           position: relative;
           width: 100%;
-          height: 92vh;
-          min-height: 560px;
-          max-height: 900px;
+          /* Frame follows the banner art's shape (live art is 1.7:1 to 4.9:1)
+             instead of the viewport height, so wide art no longer sits in a
+             tall dark box. Art is contained (never cropped); any leftover
+             edge shows a blurred copy of the same art, not flat dark bars. */
+          aspect-ratio: 21 / 9;
+          max-height: 80vh;
           background: #0C1626;
           overflow: hidden;
           cursor: default;
@@ -125,6 +128,12 @@ export default function HeroBanner({ slides: initialSlides }: { slides: BannerSl
           transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1),
                       transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
         }
+        /* blurred fill behind contained art: no flat dark bars on any device */
+        .slide-backdrop img {
+          filter: blur(28px) brightness(0.6);
+          transform: scale(1.15);
+        }
+
         .slide-img.active {
           opacity: 1;
           transform: scale(1);
@@ -348,20 +357,19 @@ export default function HeroBanner({ slides: initialSlides }: { slides: BannerSl
           to { opacity: 1; transform: translateY(0); }
         }
 
+        /* Below 768px the <picture> serves the mobile art (1.7:1 to 2.5:1), so
+           the frame matches it. Keep in sync with src/styles/banner.css. */
+        @media (max-width: 767px) {
+          .banner-root { aspect-ratio: 16 / 9; max-height: none; }
+        }
+
         @media (max-width: 640px) {
-          /* 92vh/560px is desktop-sized and swallows a phone screen. The slide
-             art is wider than it is tall, so a shorter box also crops less
-             horizontally. Keep in sync with src/styles/banner.css. */
-          .banner-root {
-            height: 26vh;
-            min-height: 190px;
-            max-height: 240px;
-          }
           /* shorter box: scale text down and drop the subtext so the slide copy isn't clipped */
           .slide-tag { margin-bottom: 6px; padding: 2px 8px; font-size: 0.55rem; }
           .slide-headline { font-size: clamp(1.35rem, 6vw, 1.75rem); margin-bottom: 10px; }
           .slide-sub { display: none; }
           .dots { bottom: 8px; }
+          .slide-counter { bottom: 6px; right: 12px; font-size: 0.6rem; }
           .arrow-btn { display: none; }
           .banner-content { padding: 0 5vw; }
           .banner-content.right { justify-content: flex-start; }
@@ -449,9 +457,12 @@ export default function HeroBanner({ slides: initialSlides }: { slides: BannerSl
   );
 }
 /**
- * Art-directed slide image: mobile art below 768px, desktop art above, both
- * served resized by next/image. The first slide loads eagerly at high priority
- * (it is the LCP image); the rest are lazy and low priority.
+ * Art-directed slide image: mobile art below 768px, desktop art above (each
+ * falls back to the other if missing), both served resized by next/image. The
+ * first slide loads eagerly at high priority (it is the LCP image); the rest
+ * are lazy and low priority. The same art is drawn twice: a blurred, cropped
+ * backdrop filling the frame and the full, uncropped art on top. Both pick the
+ * same URL, so the browser downloads it once.
  */
 function SlideImage({ slide, first }: { slide: BannerSlide; first: boolean }) {
   const common = {
@@ -468,11 +479,17 @@ function SlideImage({ slide, first }: { slide: BannerSlide; first: boolean }) {
     ...common,
     src: slide.mobileImage || slide.desktopImage,
   });
-  return (
+  const art = (fit: "cover" | "contain") => (
     <picture>
       <source media="(min-width: 768px)" srcSet={desktopSrcSet} sizes="100vw" />
       {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-      <img {...mobileProps} style={{ ...mobileProps.style, objectFit: "contain" }} />
+      <img {...mobileProps} style={{ ...mobileProps.style, objectFit: fit }} />
     </picture>
+  );
+  return (
+    <>
+      <div className="slide-backdrop" aria-hidden="true">{art("cover")}</div>
+      {art("contain")}
+    </>
   );
 }
