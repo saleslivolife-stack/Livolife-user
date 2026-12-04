@@ -54,10 +54,10 @@ async function getBanners(): Promise<BannerSlide[]> {
     return Array.isArray(data.banners)
       ? data.banners
           .filter((b: BannerSlide & { order?: number }) => b.isActive)
-          // Slide 1 first; banners without an order keep their API position.
+          // Same as the backend: order 1, 2, 3... then _id (hex ObjectIds compare as strings).
           .sort(
-            (a: { order?: number }, b: { order?: number }) =>
-              (a.order ?? 0) - (b.order ?? 0)
+            (a: { order?: number; _id: string }, b: { order?: number; _id: string }) =>
+              (a.order ?? 0) - (b.order ?? 0) || (a._id < b._id ? -1 : a._id > b._id ? 1 : 0)
           )
       : [];
   } catch (error) {
