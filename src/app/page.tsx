@@ -52,7 +52,13 @@ async function getBanners(): Promise<BannerSlide[]> {
     if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) return [];
     const data = await res.json();
     return Array.isArray(data.banners)
-      ? data.banners.filter((b: BannerSlide) => b.isActive)
+      ? data.banners
+          .filter((b: BannerSlide & { order?: number }) => b.isActive)
+          // Slide 1 first; banners without an order keep their API position.
+          .sort(
+            (a: { order?: number }, b: { order?: number }) =>
+              (a.order ?? 0) - (b.order ?? 0)
+          )
       : [];
   } catch (error) {
     console.error("Error fetching banners:", error);

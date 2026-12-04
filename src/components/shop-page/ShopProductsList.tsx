@@ -174,6 +174,13 @@ const ShopProductsList = () => {
     return () => controller.abort();
   }, [searchParams, currentPage, api]);
 
+  // Page changes happen at the bottom of the grid; jump back to the top.
+  const goToPage = (page: number) => {
+    if (page < 1 || page > totalPages || page === currentPage) return;
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const search = searchParams.get("search");
   const categories = searchParams.get("categories");
   const minPrice = searchParams.get("minPrice");
@@ -218,7 +225,7 @@ const ShopProductsList = () => {
           <Pagination className="justify-between">
             <PaginationPrevious
               href="#"
-              onClick={(e) => { e.preventDefault(); currentPage > 1 && setCurrentPage(p => p - 1); }}
+              onClick={(e) => { e.preventDefault(); goToPage(currentPage - 1); }}
               className={currentPage === 1 ? "opacity-50 cursor-not-allowed" : "border border-white/10"}
             />
             <PaginationContent>
@@ -226,7 +233,7 @@ const ShopProductsList = () => {
                 <PaginationItem key={page}>
                   <PaginationLink
                     href="#"
-                    onClick={(e) => { e.preventDefault(); setCurrentPage(page); }}
+                    onClick={(e) => { e.preventDefault(); goToPage(page); }}
                     isActive={currentPage === page}
                     className="text-muted-foreground font-medium text-sm"
                   >
@@ -242,7 +249,7 @@ const ShopProductsList = () => {
             </PaginationContent>
             <PaginationNext
               href="#"
-              onClick={(e) => { e.preventDefault(); currentPage < totalPages && setCurrentPage(p => p + 1); }}
+              onClick={(e) => { e.preventDefault(); goToPage(currentPage + 1); }}
               className={currentPage === totalPages ? "opacity-50 cursor-not-allowed" : "border border-white/10"}
             />
           </Pagination>   

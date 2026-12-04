@@ -10,8 +10,8 @@ const footerLinksData: FooterLinks[] = [
     children: [
       {
         id: 11,
-        label: "Sales.livo@gmail.com",
-        url: "mailto:Sales.livo@gmail.com",
+        label: "sales.livo@gmail.com",
+        url: "mailto:sales.livo@gmail.com",
       },
       {
         id: 12,
