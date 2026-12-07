@@ -34,8 +34,6 @@ export type CartItem = {
   /** GST percentage captured when the item was added. */
   taxRate?: number;
   quantity: number;
-  /** Stock left for this exact item; adds beyond it are ignored. */
-  maxQuantity?: number;
 };
 
 export type Cart = {
@@ -65,17 +63,6 @@ export const cartsSlice = createSlice({
   initialState,
   reducers: {
     addToCart: (state, action: PayloadAction<CartItem>) => {
-      const { maxQuantity } = action.payload;
-      if (maxQuantity !== undefined) {
-        const inCart =
-          state.cart?.items.find(
-            (item) =>
-              item.id === action.payload.id &&
-              compareArrays(item.attributes, action.payload.attributes)
-          )?.quantity ?? 0;
-        if (inCart + action.payload.quantity > maxQuantity) return;
-      }
-
       // if cart is empty then add
       if (state.cart === null) {
         state.cart = {
@@ -114,7 +101,6 @@ export const cartsSlice = createSlice({
             return {
               ...isItemInCart,
               quantity: action.payload.quantity + isItemInCart.quantity,
-              maxQuantity: action.payload.maxQuantity ?? isItemInCart.maxQuantity,
             };
           }),
           totalQuantities: state.cart.totalQuantities + action.payload.quantity,

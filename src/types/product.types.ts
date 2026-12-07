@@ -38,6 +38,6 @@ export type Product = {
   discount: Discount;
   rating: number;
   variants?: ProductVariant[];
-  /** True when no variant (or size) has stock left. */
+  /** True only when the admin turned the Sold Out switch on. */
   soldOut?: boolean;
 };

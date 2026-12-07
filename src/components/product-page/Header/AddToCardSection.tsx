@@ -15,11 +15,9 @@ import { compareArrays } from "@/lib/utils";
 type Props = {
   data: Product;
   attributes?: string[];
-  /** Stock left for the current selection; caps the counter. */
-  maxQuantity?: number;
 };
 
-const AddToCardSection = ({ data, attributes = [], maxQuantity }: Props) => {
+const AddToCardSection = ({ data, attributes = [] }: Props) => {
   const dispatch = useAppDispatch();
   const cart = useAppSelector((state) => state.carts.cart);
   // The server renders 0; show the saved count only once hydrated.
@@ -43,7 +41,6 @@ const AddToCardSection = ({ data, attributes = [], maxQuantity }: Props) => {
     attributes,
     discount: data.discount,
     taxRate: data.taxRate ?? 0,
-    maxQuantity,
   };
 
   const barClass =
@@ -68,7 +65,6 @@ const AddToCardSection = ({ data, attributes = [], maxQuantity }: Props) => {
     <div className={barClass}>
       <CartCounter
         value={quantity}
-        max={maxQuantity}
         onAdd={() => dispatch(addToCart({ ...cartItem, quantity: 1 }))}
         onRemove={() =>
           // Dropping the last one has to clear the line entirely; decrementing

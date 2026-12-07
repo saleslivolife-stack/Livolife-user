@@ -8,14 +8,9 @@ import { cn } from "@/lib/utils";
 import AddToCardSection from "./AddToCardSection";
 import PriceTag from "@/components/common/PriceTag";
 import { IoMdCheckmark } from "react-icons/io";
-import { selectionStock, variantStock } from "@/lib/stock";
 
-/** At or below this many left, show an "Only N left" nudge. */
-const LOW_STOCK = 5;
-
-/** First size that can be bought, else the first size. */
 const firstSize = (v: ProductVariant | null): SizeOption | null =>
-  v?.sizesArray?.find((s) => s.stock > 0) || v?.sizesArray?.[0] || null;
+  v?.sizesArray?.[0] || null;
 
 const colorMap: Record<string, string> = {
   "sage green": "#8a9a86",
@@ -88,13 +83,7 @@ const getValidColor = (colorName: string): string => {
 const Header = ({ data }: { data: Product }) => {
   const variants = data.variants ?? [];
   const markedDefault = variants.find((v) => v.isDefault);
-  // Open on something buyable when possible.
-  const defaultVariant =
-    (markedDefault && variantStock(markedDefault) > 0 ? markedDefault : undefined) ||
-    variants.find((v) => variantStock(v) > 0) ||
-    markedDefault ||
-    variants[0] ||
-    null;
+  const defaultVariant = markedDefault || variants[0] || null;
 
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(defaultVariant);
   const [selectedSize, setSelectedSize] = useState<SizeOption | null>(
@@ -116,16 +105,12 @@ const Header = ({ data }: { data: Product }) => {
     setSelectedSize(firstSize(v));
   };
 
-  // A product marked Sold Out by the admin can't be bought, whatever the stock.
-  const available = data.soldOut ? 0 : selectionStock(selectedVariant, selectedSize?.size);
-
   const displayProduct: Product = {
     ...data,
     srcUrl: displaySrc,
     gallery: displayImages,
     price: displayPrice,
     originalPrice: displayOriginalPrice,
-    soldOut: available <= 0,
   };
 
   // attributes passed to cart: [color, size] — positional, so it is NOT filtered.
@@ -156,14 +141,6 @@ const Header = ({ data }: { data: Product }) => {
           <span className="inline-block mb-3 md:mb-4 rounded-full bg-primary text-primary-foreground px-3 py-1 text-xs font-bold uppercase tracking-wide">
             Sold Out
           </span>
-        ) : available <= 0 ? (
-          <span className="inline-block mb-3 md:mb-4 rounded-full bg-[#F0F0F0] text-black/60 px-3 py-1 text-xs font-medium">
-            {sizes.length > 0 ? "This size is sold out" : "This option is sold out"}
-          </span>
-        ) : available <= LOW_STOCK ? (
-          <p className="mb-3 md:mb-4 text-sm font-medium text-red-600">
-            Only {available} left in stock
-          </p>
         ) : null}
 
         {/* Price */}
@@ -193,20 +170,18 @@ const Header = ({ data }: { data: Product }) => {
               <div className="flex items-center flex-wrap gap-3">
                 {variants.map((v) => {
                   const resolvedColor = getValidColor(v.color);
-                  const soldOut = variantStock(v) <= 0;
                   const isLightColor = resolvedColor.toLowerCase() === "#ffffff" || resolvedColor.toLowerCase() === "white" || resolvedColor.toLowerCase() === "#fff";
                   return (
                     <button
                       key={v._id}
                       type="button"
-                      title={soldOut ? `${v.color} (sold out)` : v.color}
+                      title={v.color}
                       onClick={() => handleVariantSelect(v)}
                       className={cn(
                         "w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 flex items-center justify-center transition-all hover:opacity-75",
                         selectedVariant?._id === v._id
                           ? "border-white scale-110"
-                          : "border-white/30",
-                        soldOut && "opacity-35"
+                          : "border-white/30"
                       )}
                       style={{ backgroundColor: resolvedColor }}
                     >
@@ -231,19 +206,14 @@ const Header = ({ data }: { data: Product }) => {
               </span>
               <div className="flex items-center flex-wrap gap-3">
                 {sizes.map((s) => {
-                  const out = !(s.stock > 0);
                   return (
                     <button
                       key={s._id}
                       type="button"
-                      disabled={out}
-                      title={out ? "Sold out" : undefined}
                       onClick={() => setSelectedSize(s)}
                       className={cn(
                         "bg-[#F0F0F0] px-6 py-3 text-sm rounded-full font-medium transition-all",
-                        out
-                          ? "text-black/30 line-through cursor-not-allowed"
-                          : selectedSize?._id === s._id
+                        selectedSize?._id === s._id
                           ? "bg-primary text-primary-foreground"
                           : "text-black hover:bg-black/10"
                       )}
@@ -261,7 +231,6 @@ const Header = ({ data }: { data: Product }) => {
         <AddToCardSection
           data={displayProduct}
           attributes={cartAttributes}
-          maxQuantity={available}
         />
       </div>
     </div>

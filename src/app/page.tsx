@@ -35,7 +35,7 @@ async function getProducts(): Promise<Product[]> {
         discount: { amount: 0, percentage: 0 },
         taxRate: p.taxRate ?? 0,
         rating: 4,
-        soldOut: isProductSoldOut(p.variants, p.forceSoldOut),
+        soldOut: isProductSoldOut(p.forceSoldOut),
       };
     });
   } catch (error) {
