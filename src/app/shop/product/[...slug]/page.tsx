@@ -5,17 +5,15 @@ import { variantPricing } from "@/lib/pricing";
 import { isProductSoldOut } from "@/lib/stock";
 import { notFound } from "next/navigation";
 
+// Per request, no data cache: a Sold Out toggle in admin shows on the next load.
 export const dynamic = "force-dynamic";
-export const revalidate = 60;
 
 const api = process.env.NEXT_PUBLIC_API_URL;
 
 async function getProduct(id: string): Promise<Product | null> {
   if (!api) return null;
   try {
-    const res = await fetch(`${api}/product/${id}`, {
-      next: { revalidate: 60 },
-    });
+    const res = await fetch(`${api}/product/${id}`, { cache: "no-store" });
     if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) return null;
     const data = await res.json();
     const p = data.product ?? data;

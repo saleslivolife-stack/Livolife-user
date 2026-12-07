@@ -44,7 +44,7 @@ const SearchInput = () => {
       setIsLoading(true);
       try {
         const res = await fetch(
-          `${api}/product?search=${encodeURIComponent(query.trim())}&limit=5`,
+          `${api}/product?search=${encodeURIComponent(query.trim())}&limit=5&view=card`,
           { signal: controller.signal }
         );
         if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) {

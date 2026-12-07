@@ -17,7 +17,7 @@ async function getProducts(): Promise<Product[]> {
   try {
     // Ask for an explicit limit: GET /api/product defaults to 10, so without
     // this the "Explore for More" carousel silently stops at the 10th product.
-    const res = await fetch(`${api}/product?limit=100`);
+    const res = await fetch(`${api}/product?limit=100&view=card`, { cache: "no-store" });
     if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) return [];
     const data = await res.json();
     if (!data.products) return [];
@@ -67,7 +67,7 @@ async function getBanners(): Promise<BannerSlide[]> {
 }
 
 // Server component: banners, categories and products load in parallel on the
-// server (and are cached by ISR), so the first HTML already has everything.
+// server on every request, so the first HTML already has everything.
 export default async function Home() {
   const [banners, categories, products] = await Promise.all([
     getBanners(),

@@ -27,15 +27,12 @@ interface ApiProduct {
     price?: number;
     offerPrice?: number;
     isDefault?: boolean;
-    stock?: number;
-    sizes?: { size?: string; stock?: number }[];
   }>;
 }
 
-// Module-level cache — persists across navigations within the same session
+// Last list seen this session. Shown instantly on return visits to /shop while
+// a fresh copy loads, so a Sold Out change is picked up on every visit.
 let productCache: Product[] = [];
-let cacheTimestamp = 0;
-const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
 const ITEMS_PER_PAGE = 12;
 
@@ -108,23 +105,20 @@ const ShopProductsList = () => {
       setLoading(false);
     };
 
-    // If module-level cache is fresh, filter instantly without network call
-    if (productCache.length > 0 && Date.now() - cacheTimestamp < CACHE_TTL) {
-      allProductsCache.current = productCache;
-      cacheLoadedRef.current = true;
-    }
-
-    // If cache is ready, filter instantly without network call
+    // Already fetched on this visit: filter/paginate locally, no network call.
     if (cacheLoadedRef.current) {
       applyFilters(allProductsCache.current);
       return;
     }
 
+    // Returning visit: paint the last list now, refresh it below.
+    if (productCache.length > 0) applyFilters(productCache);
+
     const fetchAllProducts = async () => {
-      setLoading(true);
+      if (productCache.length === 0) setLoading(true);
       try {
         // limit=0 = all products; filtering happens client-side on this cache.
-        const res = await fetch(`${api}/product?limit=0`, { signal: controller.signal });
+        const res = await fetch(`${api}/product?limit=0&view=card`, { signal: controller.signal });
         if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) {
           setProducts([]);
           setTotalPages(1);
@@ -152,9 +146,7 @@ const ShopProductsList = () => {
 
           allProductsCache.current = mapped;
           cacheLoadedRef.current = true;
-          // Save to module-level cache with timestamp
           productCache = mapped;
-          cacheTimestamp = Date.now();
           applyFilters(mapped);
         } else {
           setProducts([]);

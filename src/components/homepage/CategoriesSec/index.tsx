@@ -30,10 +30,8 @@ function resolveImage(c: ApiCategory): string | null {
 export async function getCategories(): Promise<Category[]> {
   if (!api) return [];
   try {
-    // No fetch-level revalidate: freshness comes from the home page's own
-    // `revalidate`. A shorter value here would pull the whole page down to it,
-    // and a separate data-cache entry only adds writes on every regeneration.
-    const res = await fetch(`${api}/category`);
+    // The home page renders per request; skip the data cache so it stays live.
+    const res = await fetch(`${api}/category`, { cache: "no-store" });
     if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) {
       return [];
     }

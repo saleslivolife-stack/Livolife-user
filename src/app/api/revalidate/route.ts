@@ -35,6 +35,9 @@ export async function POST(request: Request) {
   }
 
   revalidatePath("/", "page");
+  revalidatePath("/shop", "page");
+  revalidatePath("/shop/product/[...slug]", "page");
+  // Everything under the root layout, as a catch-all.
   revalidatePath("/", "layout");
   return NextResponse.json({ revalidated: true });
 }
