@@ -12,6 +12,10 @@ import { IoMdCheckmark } from "react-icons/io";
 const firstSize = (v: ProductVariant | null): SizeOption | null =>
   v?.sizesArray?.[0] || null;
 
+/** Pill text for a colourless variant: its size names, else "Option N". */
+const optionLabel = (v: ProductVariant, i: number): string =>
+  v.sizesArray.map((s) => s.size).filter(Boolean).join(" / ") || `Option ${i + 1}`;
+
 const colorMap: Record<string, string> = {
   "sage green": "#8a9a86",
   "sage": "#8a9a86",
@@ -99,6 +103,13 @@ const Header = ({ data }: { data: Product }) => {
     : data.gallery ?? [];
   const displaySrc = displayImages[0] || data.srcUrl;
   const sizes = selectedVariant?.sizesArray ?? [];
+  // Colourless variants (e.g. Medium ₹221 / Large ₹232 / X Large ₹247) get
+  // option pills; without them only the default variant was reachable.
+  const hasColors = variants.some((v) => v.color);
+  const showOptions = variants.length > 1 && !hasColors;
+  const selectedIndex = selectedVariant ? variants.indexOf(selectedVariant) : -1;
+  // A one-size variant is already named by its option pill.
+  const showSizes = sizes.length > 1 || (sizes.length === 1 && !showOptions);
 
   const handleVariantSelect = (v: ProductVariant) => {
     setSelectedVariant(v);
@@ -116,9 +127,12 @@ const Header = ({ data }: { data: Product }) => {
   // attributes passed to cart: [color, size] — positional, so it is NOT filtered.
   // Dropping an empty colour here would slide the size into the colour slot and
   // the cart would label a size as a colour.
+  // A sizeless option still needs its own label, or two options at different
+  // prices would merge into one cart line.
   const cartAttributes = [
     selectedVariant?.color || "",
-    selectedSize?.size || "",
+    selectedSize?.size ||
+      (showOptions && selectedVariant ? optionLabel(selectedVariant, selectedIndex) : ""),
   ];
 
   return (
@@ -161,7 +175,7 @@ const Header = ({ data }: { data: Product }) => {
 
         {/* Color / Variant selection — only when the variants actually name a
             colour, otherwise this is a row of blank grey circles. */}
-        {variants.some((v) => v.color) && (
+        {hasColors && (
           <>
             <div className="flex flex-col mb-3 md:mb-5">
               <span className="text-sm sm:text-base text-muted-foreground mb-2 md:mb-3 capitalize">
@@ -197,8 +211,38 @@ const Header = ({ data }: { data: Product }) => {
           </>
         )}
 
+        {/* Option selection — one pill per colourless variant, with its price. */}
+        {showOptions && (
+          <>
+            <div className="flex flex-col mb-3 md:mb-5">
+              <span className="text-sm sm:text-base text-muted-foreground mb-2 md:mb-4">
+                Choose Option
+              </span>
+              <div className="flex items-center flex-wrap gap-3">
+                {variants.map((v, i) => (
+                  <button
+                    key={v._id || i}
+                    type="button"
+                    onClick={() => handleVariantSelect(v)}
+                    className={cn(
+                      "bg-[#F0F0F0] px-6 py-2 text-sm rounded-full font-medium transition-all flex flex-col items-center leading-tight",
+                      i === selectedIndex
+                        ? "bg-primary text-primary-foreground"
+                        : "text-black hover:bg-black/10"
+                    )}
+                  >
+                    <span>{optionLabel(v, i).toUpperCase()}</span>
+                    <span className="text-xs opacity-80">₹{v.price.toLocaleString("en-IN")}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <hr className="h-[1px] border-t-black/10 mb-3 md:mb-5" />
+          </>
+        )}
+
         {/* Size selection */}
-        {sizes.length > 0 && (
+        {showSizes && (
           <>
             <div className="flex flex-col mb-3 md:mb-5">
               <span className="text-sm sm:text-base text-muted-foreground mb-2 md:mb-4">
