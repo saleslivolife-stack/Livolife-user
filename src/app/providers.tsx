@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { Provider } from "react-redux";
 import { store, persistor } from "../lib/store";
+import { replaceCart } from "../lib/features/carts/cartsSlice";
 
 // No PersistGate: with loading={null} it rendered nothing on the server, so
 // every page shipped an empty <body> and stayed blank until JS hydrated and
@@ -12,6 +13,20 @@ import { store, persistor } from "../lib/store";
 const Providers = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     persistor.persist();
+
+    // Another tab saved the cart: take it, so the badge and /cart here don't
+    // keep showing what this tab last knew. (Only other tabs fire `storage`.)
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== "persist:root" || !e.newValue) return;
+      try {
+        const carts = JSON.parse(JSON.parse(e.newValue).carts);
+        store.dispatch(replaceCart(carts?.cart ?? null));
+      } catch {
+        // Unreadable entry — keep this tab's cart.
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   return <Provider store={store}>{children}</Provider>;

@@ -8,13 +8,11 @@ import { cn } from "@/lib/utils";
 import AddToCardSection from "./AddToCardSection";
 import PriceTag from "@/components/common/PriceTag";
 import { IoMdCheckmark } from "react-icons/io";
+import { optionLabel } from "@/lib/pricing";
 
 const firstSize = (v: ProductVariant | null): SizeOption | null =>
   v?.sizesArray?.[0] || null;
 
-/** Pill text for a colourless variant: its size names, else "Option N". */
-const optionLabel = (v: ProductVariant, i: number): string =>
-  v.sizesArray.map((s) => s.size).filter(Boolean).join(" / ") || `Option ${i + 1}`;
 
 const colorMap: Record<string, string> = {
   "sage green": "#8a9a86",

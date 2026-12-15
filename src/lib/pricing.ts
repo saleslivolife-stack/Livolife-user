@@ -21,3 +21,10 @@ export const offerPercent = (price: number, originalPrice?: number): number =>
   originalPrice && originalPrice > price
     ? Math.round(((originalPrice - price) / originalPrice) * 100)
     : 0;
+
+/** Pill text for a colourless variant: its size names, else "Option N". */
+export const optionLabel = (
+  v: { sizesArray: { size: string }[] },
+  i: number
+): string =>
+  v.sizesArray.map((s) => s.size).filter(Boolean).join(" / ") || `Option ${i + 1}`;
