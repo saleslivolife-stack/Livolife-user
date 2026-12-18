@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Product } from "@/types/product.types";
 import PriceTag from "./PriceTag";
-import { cn } from "@/lib/utils";
+import { cn, productHref } from "@/lib/utils";
 
 type ProductCardProps = {
   data: Product;
@@ -14,7 +14,7 @@ type ProductCardProps = {
 const ProductCard = ({ data, priority = false }: ProductCardProps) => {
   return (
     <Link
-      href={`/shop/product/${data.id}/${data.title.split(" ").join("-")}`}
+      href={productHref(data.id, data.title)}
       className="flex flex-col items-start aspect-auto"
     >
       <div className="relative bg-white ring-1 ring-border rounded-[13px] lg:rounded-[20px] w-full lg:max-w-[295px] aspect-square mb-2.5 xl:mb-4 overflow-hidden">

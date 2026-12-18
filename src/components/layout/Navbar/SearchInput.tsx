@@ -5,7 +5,7 @@ import Image from "next/image";
 import InputGroup from "@/components/ui/input-group";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, productHref } from "@/lib/utils";
 import { variantPricing } from "@/lib/pricing";
 import PriceTag from "@/components/common/PriceTag";
 import { isProductSoldOut } from "@/lib/stock";
@@ -119,7 +119,7 @@ const SearchInput = () => {
   };
 
   const handleSuggestionClick = (id: string, name: string) => {
-    router.push(`/shop/product/${id}/${name.split(" ").join("-")}`);
+    router.push(productHref(id, name));
     setShowSuggestions(false);
     setMobileOpen(false);
   };
