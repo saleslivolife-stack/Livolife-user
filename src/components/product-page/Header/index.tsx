@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import PhotoSection from "./PhotoSection";
 import { Product, ProductVariant, SizeOption } from "@/types/product.types";
-import { integralCF } from "@/styles/fonts";
+import { displayFont } from "@/styles/fonts";
 import { cn } from "@/lib/utils";
 import AddToCardSection from "./AddToCardSection";
 import PriceTag from "@/components/common/PriceTag";
@@ -142,8 +142,8 @@ const Header = ({ data }: { data: Product }) => {
         {/* Title */}
         <h1
           className={cn([
-            integralCF.className,
-            "text-2xl md:text-[40px] md:leading-[40px] mb-1.5 md:mb-3.5 capitalize",
+            displayFont.className,
+            "text-2xl md:text-[40px] md:leading-[40px] mb-1.5 md:mb-3.5 uppercase",
           ])}
         >
           {data.title}

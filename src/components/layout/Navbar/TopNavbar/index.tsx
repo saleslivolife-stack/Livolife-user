@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { integralCF } from "@/styles/fonts";
+import { displayFont } from "@/styles/fonts";
 import Link from "next/link";
 import React, { Suspense } from "react";
 import Image from "next/image";

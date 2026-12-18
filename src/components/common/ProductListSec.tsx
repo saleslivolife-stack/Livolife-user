@@ -1,6 +1,6 @@
 import React from "react";
 import { cn } from "@/lib/utils";
-import { integralCF } from "@/styles/fonts";
+import { displayFont } from "@/styles/fonts";
 import {
   Carousel,
   CarouselContent,
@@ -23,8 +23,8 @@ const ProductListSec = ({ title, data, viewAllLink }: ProductListSecProps) => {
           (opacity 0) in the server HTML until JS loaded and they scrolled in. */}
       <h2
         className={cn([
-          integralCF.className,
-          "text-[32px] md:text-5xl mb-8 md:mb-14 capitalize",
+          displayFont.className,
+          "text-[32px] md:text-5xl mb-8 md:mb-14 uppercase",
         ])}
       >
         {title}

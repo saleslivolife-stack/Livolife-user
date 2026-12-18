@@ -4,7 +4,7 @@ import BreadcrumbCart from "@/components/cart-page/BreadcrumbCart";
 import ProductCard from "@/components/cart-page/ProductCard";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { integralCF } from "@/styles/fonts";
+import { displayFont } from "@/styles/fonts";
 import { FaArrowRight } from "react-icons/fa6";
 import { TbBasketExclamation } from "react-icons/tb";
 import React, { useEffect } from "react";
@@ -155,7 +155,7 @@ export default function CartPage() {
             <BreadcrumbCart />
             <h2
               className={cn([
-                integralCF.className,
+                displayFont.className,
                 "font-bold text-[32px] md:text-[40px] text-black uppercase mb-5 md:mb-6",
               ])}
             >

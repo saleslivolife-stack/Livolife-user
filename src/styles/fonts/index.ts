@@ -1,15 +1,14 @@
 import localFont from "next/font/local";
+import { Montserrat } from "next/font/google";
 
-const integralCF = localFont({
-  src: [
-    {
-      path: "./integralcf-bold.woff",
-      weight: "700",
-      style: "normal",
-    },
-  ],
+// Headings. Was a Fontspring *demo* of Integral CF, which drew a "DEMO" stamp in
+// place of % ( ) — e.g. "99% Pure … (72 Wipes)". Montserrat 800 is the closest
+// free, complete match (wide, geometric, heavy).
+const displayFont = Montserrat({
+  subsets: ["latin"],
+  weight: "800",
   fallback: ["sans-serif"],
-  variable: "--font-integralCF",
+  variable: "--font-display",
 });
 
 const satoshi = localFont({
@@ -34,4 +33,4 @@ const satoshi = localFont({
   variable: "--font-satoshi",
 });
 
-export { integralCF, satoshi };
+export { displayFont, satoshi };

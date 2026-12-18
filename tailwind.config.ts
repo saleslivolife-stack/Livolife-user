@@ -10,7 +10,7 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        integralCF: ["var(--font-integralCF)"],
+        display: ["var(--font-display)"],
         satoshi: ["var(--font-satoshi)"],
       },
       screens: {
