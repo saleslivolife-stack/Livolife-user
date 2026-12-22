@@ -73,7 +73,8 @@ export default async function ProductPage({
   try {
     const productData = await getProduct(productId);
 
-    if (!productData?.title) {
+    // Sold Out products are hidden from the storefront, direct links included.
+    if (!productData?.title || productData.soldOut) {
       notFound();
     }
 

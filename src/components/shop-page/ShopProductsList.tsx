@@ -118,7 +118,7 @@ const ShopProductsList = () => {
       if (productCache.length === 0) setLoading(true);
       try {
         // limit=0 = all products; filtering happens client-side on this cache.
-        const res = await fetch(`${api}/product?limit=0&view=card`, { signal: controller.signal });
+        const res = await fetch(`${api}/product?limit=0&view=card&hideSoldOut=1`, { signal: controller.signal });
         if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) {
           setProducts([]);
           setTotalPages(1);
@@ -128,7 +128,9 @@ const ShopProductsList = () => {
         const data = await res.json();
 
         if (data.products && Array.isArray(data.products)) {
-          const mapped: Product[] = data.products.map((p: ApiProduct) => {
+          const mapped: Product[] = data.products
+            .filter((p: ApiProduct) => !isProductSoldOut(p.forceSoldOut))
+            .map((p: ApiProduct) => {
             const v = p.variants?.find((v) => v.isDefault) || p.variants?.[0];
             return {
               id: p._id,

@@ -44,7 +44,7 @@ const SearchInput = () => {
       setIsLoading(true);
       try {
         const res = await fetch(
-          `${api}/product?search=${encodeURIComponent(query.trim())}&limit=5&view=card`,
+          `${api}/product?search=${encodeURIComponent(query.trim())}&limit=5&view=card&hideSoldOut=1`,
           { signal: controller.signal }
         );
         if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) {
@@ -54,7 +54,10 @@ const SearchInput = () => {
         const data = await res.json();
         if (data.products && Array.isArray(data.products)) {
           setSuggestions(
-            data.products.slice(0, 5).map((p: any) => {
+            data.products
+              .filter((p: any) => !isProductSoldOut(p.forceSoldOut))
+              .slice(0, 5)
+              .map((p: any) => {
               const v = p.variants?.find((v: any) => v.isDefault) || p.variants?.[0];
               return {
                 id: p._id,

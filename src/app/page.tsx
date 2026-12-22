@@ -17,12 +17,13 @@ async function getProducts(): Promise<Product[]> {
   try {
     // Ask for an explicit limit: GET /api/product defaults to 10, so without
     // this the "Explore for More" carousel silently stops at the 10th product.
-    const res = await fetch(`${api}/product?limit=100&view=card`, { cache: "no-store" });
+    const res = await fetch(`${api}/product?limit=100&view=card&hideSoldOut=1`, { cache: "no-store" });
     if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) return [];
     const data = await res.json();
     if (!data.products) return [];
 
-    return data.products.map((p: any) => {
+    // Filter here too, in case the backend is older than hideSoldOut.
+    return data.products.filter((p: any) => !isProductSoldOut(p.forceSoldOut)).map((p: any) => {
       const defaultVariant =
         p.variants?.find((v: any) => v.isDefault) || p.variants?.[0];
       return {
